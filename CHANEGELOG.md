@@ -1,3 +1,11 @@
+## 1.1.0
+
+* Add ScalaPB 1.0 support for Spark 3.5 on Scala 2.12 and 2.13 and
+  Spark 4.0 through 4.3 on Scala 2.13.
+* Publish separate artifacts for Spark 4.2 and 4.3.
+* Update the ScalaPB 0.11 build to 0.11.22.
+* Report recursive protobuf schemas before building Spark SQL encoders.
+
 ## 1.0.4
 
 * Add support for Spark 3.4.x and Spark 3.5.x

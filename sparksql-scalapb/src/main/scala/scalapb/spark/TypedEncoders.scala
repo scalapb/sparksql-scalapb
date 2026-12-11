@@ -16,13 +16,16 @@ trait TypedEncoders extends FromCatalystHelpers with ToCatalystHelpers with Seri
       cmp: GeneratedMessageCompanion[T],
       ct: ClassTag[T]
   ) extends TypedEncoder[T] {
+    @transient private lazy val schema = protoSql.schemaFor(cmp)
+
     override def nullable: Boolean = false
 
     override def jvmRepr: DataType = ObjectType(ct.runtimeClass)
 
-    override def catalystRepr: DataType = protoSql.schemaFor(cmp)
+    override def catalystRepr: DataType = schema
 
     def fromCatalyst(path: Expression): Expression = {
+      val _ = schema
       val expr = pmessageFromCatalyst(cmp, path)
 
       val reads = Invoke(
@@ -39,6 +42,7 @@ trait TypedEncoders extends FromCatalystHelpers with ToCatalystHelpers with Seri
     }
 
     override def toCatalyst(path: Expression): Expression = {
+      val _ = schema
       val ret = messageToCatalyst(cmp, path)
       ret
     }

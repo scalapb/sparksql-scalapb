@@ -11,6 +11,8 @@ class ProtoSQL(val schemaOptions: SchemaOptions) extends Udfs {
   self =>
   import scala.language.existentials
 
+  @transient private lazy val schemaPath = new ThreadLocal[Set[Descriptor]]
+
   def protoToDataFrame[T <: GeneratedMessage: Encoder](
       sparkSession: SparkSession,
       protoRdd: org.apache.spark.rdd.RDD[T]
@@ -32,7 +34,20 @@ class ProtoSQL(val schemaOptions: SchemaOptions) extends Udfs {
   def schemaFor(descriptor: Descriptor): DataType =
     schemaOptions
       .customDataTypeFor(descriptor)
-      .getOrElse(StructType(descriptor.fields.map(structFieldFor)))
+      .getOrElse {
+        val ancestors = Option(schemaPath.get()).getOrElse(Set.empty[Descriptor])
+        if (ancestors.contains(descriptor))
+          throw new IllegalArgumentException(
+            s"Recursive protobuf schema at ${descriptor.fullName}. Use a finite projection or register a custom message encoder."
+          )
+
+        schemaPath.set(ancestors + descriptor)
+        try StructType(descriptor.fields.map(structFieldFor))
+        finally {
+          if (ancestors.isEmpty) schemaPath.remove()
+          else schemaPath.set(ancestors)
+        }
+      }
 
   def singularDataType(fd: FieldDescriptor): DataType =
     fd.scalaType match {
