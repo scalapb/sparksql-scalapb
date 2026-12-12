@@ -15,6 +15,7 @@ jobs:
         with:
           java-version: 17
           distribution: temurin
+      - uses: scalapb/.github/sbt-dependencies@7cdc55731ac800b260bc5a17a8fb78ebfa3dba27
       - uses: sbt/setup-sbt@v1
       - uses: olafurpg/setup-gpg@v3
         if: startsWith(github.ref, 'refs/tags/v')
