@@ -122,6 +122,7 @@ lazy val `sparksql-scalapb` = (projectMatrix in file("sparksql-scalapb"))
       }
     },
     name := s"sparksql${spark.value.majorVersion}${spark.value.minorVersion}-${scalapb.value.idSuffix}",
+    publish / skip := scalapb.value.idSuffix == ScalaPB0_10.idSuffix,
     inConfig(Test)(
       sbtprotoc.ProtocPlugin.protobufConfigSettings
     ),
@@ -239,6 +240,7 @@ lazy val root =
   project
     .in(file("."))
     .settings(
+      publish / skip := true,
       publishArtifact := false,
       publish := {},
       publishLocal := {}

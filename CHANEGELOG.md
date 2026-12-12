@@ -4,6 +4,7 @@
   Spark 4.0 through 4.3 on Scala 2.13.
 * Publish separate artifacts for Spark 4.2 and 4.3.
 * Update the ScalaPB 0.11 build to 0.11.22.
+* Publish the ScalaPB 0.11 and 1.0 variants for this release.
 * Report recursive protobuf schemas before building Spark SQL encoders.
 
 ## 1.0.4
